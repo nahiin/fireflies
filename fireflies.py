@@ -80,7 +80,10 @@ def draw(flies, w, h, night, sync):
         grid[int(f.y)][int(f.x)] = ch
     bar = "#" * int(sync * 20)
     status = f" night {night:<6} together [{bar:<20}] {sync * 100:3.0f}%"
-    sys.stdout.write("\033[H" + "\n".join("".join(row) for row in grid) + "\n" + status)
+    if sync > 0.95:
+        status += "   everyone's blinking together now :)"
+    # \033[K wipes the rest of the line so the old message doesn't stick around
+    sys.stdout.write("\033[H" + "\n".join("".join(row) for row in grid) + "\n" + status + "\033[K")
     sys.stdout.flush()
 
 
