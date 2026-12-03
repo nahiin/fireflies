@@ -6,6 +6,7 @@
 # more if they were almost ready to flash anyway.
 # that's the whole trick, and after a while the whole field blinks at once.
 
+import argparse
 import math
 import random
 import shutil
@@ -84,9 +85,20 @@ def draw(flies, w, h, night, sync):
 
 
 def main():
+    global REACH, PULL
+    parser = argparse.ArgumentParser(description="fireflies that slowly learn to blink together")
+    parser.add_argument("-n", "--count", type=int, default=COUNT, help="how many fireflies")
+    parser.add_argument("-r", "--reach", type=float, default=REACH, help="how far a flash can be seen")
+    parser.add_argument("-p", "--pull", type=float, default=PULL, help="how much a flash pushes the others")
+    parser.add_argument("-s", "--seed", type=int, help="same seed = same night every time")
+    args = parser.parse_args()
+    REACH, PULL = args.reach, args.pull
+    if args.seed is not None:
+        random.seed(args.seed)
+
     cols, rows = shutil.get_terminal_size()
     w, h = cols, rows - 2
-    flies = [Firefly(w, h) for _ in range(COUNT)]
+    flies = [Firefly(w, h) for _ in range(args.count)]
     find_neighbours(flies)
 
     sys.stdout.write("\033[2J\033[?25l")  # clear screen, hide cursor
